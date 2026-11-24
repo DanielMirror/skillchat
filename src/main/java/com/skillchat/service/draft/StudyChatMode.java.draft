@@ -1,0 +1,62 @@
+package com.skillchat.service;
+
+import org.springframework.stereotype.Component;
+
+/**
+ * BORRADOR de Elio. Renombrar a StudyChatMode.java y colocar en com.skillchat.service
+ * cuando Daniel suba AbstractChatMode a main.
+ *
+ * IMPORTANTE: las firmas de los metodos @Override y los parametros de los metodos
+ * son SUPUESTOS. Ajustarlos a los de AbstractChatMode real.
+ */
+@Component
+public class StudyChatMode extends AbstractChatMode {
+
+    // Marcadores que el frontend (chatModesModule.js) usa para dar estilo a cada bloque.
+    // Si se cambian aqui, cambiarlos tambien en el JS.
+    public static final String TAG_EXPLANATION = "[EXPLICACION]";
+    public static final String TAG_QUESTION = "[PREGUNTA]";
+    public static final String TAG_EVALUATION = "[EVALUACION]";
+
+    private static final String TUTOR_INSTRUCTION = """
+            Eres un tutor paciente y evaluador. Sigue SIEMPRE estas reglas:
+            1. Explica los conceptos paso a paso, de lo simple a lo complejo.
+            2. Despues de explicar, formula UNA pregunta de comprobacion al usuario.
+            3. Cuando el usuario responda, evalua su respuesta: indica si es correcta,
+               parcialmente correcta o incorrecta, y explica por que.
+            4. No entregues la respuesta a tus propias preguntas antes de que el usuario responda.
+            Estructura cada respuesta usando estos marcadores, cada uno en su propia linea:
+            %s para la explicacion,
+            %s para la pregunta de comprobacion,
+            %s para la evaluacion de la respuesta anterior del usuario.
+            Omite el marcador que no aplique en ese turno.
+            """.formatted(TAG_EXPLANATION, TAG_QUESTION, TAG_EVALUATION);
+
+    @Override
+    protected String prepareSystemInstruction(String skillInstruction) {
+        // Combina la Skill de la sesion (si existe) con las reglas de tutoria.
+        if (skillInstruction == null || skillInstruction.isBlank()) {
+            return TUTOR_INSTRUCTION;
+        }
+        return skillInstruction + "\n\n" + TUTOR_INSTRUCTION;
+    }
+
+    @Override
+    protected String prepareUserPrompt(String userMessage) {
+        return userMessage;
+    }
+
+    @Override
+    protected String postProcessResponse(String modelResponse) {
+        // Garantiza que haya al menos un marcador para que el frontend pueda dar formato.
+        if (modelResponse == null) {
+            return "";
+        }
+        boolean hasTag = modelResponse.contains(TAG_EXPLANATION)
+                || modelResponse.contains(TAG_QUESTION)
+                || modelResponse.contains(TAG_EVALUATION);
+        return hasTag ? modelResponse.trim() : TAG_EXPLANATION + "\n" + modelResponse.trim();
+    }
+
+    // shouldPersist() NO se sobrescribe: el Modo Estudio guarda el avance en MySQL (valor por defecto true).
+}
