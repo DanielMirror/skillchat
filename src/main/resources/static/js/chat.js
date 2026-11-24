@@ -1,0 +1,99 @@
+const chatModule = (() => {
+    let currentMode = 'STANDARD'; // 'STANDARD' | 'STUDY' | 'EPHEMERAL'
+    let ephemeralHistory = [];    // Estado en memoria exclusivo de Daniel
+
+    const modeHandlers = {
+        // === ZONA SEBASTIÁN (Modo Estándar persistente) ===
+        STANDARD: async ({ message, sessionId, skillId }) => {
+            // TODO (Sebastián): llamar a tu endpoint con apiClient.post(...)
+            throw new Error('Modo Estándar aún no implementado.');
+        },
+
+        // === ZONA ELIO (Modo Estudio persistente) ===
+        STUDY: async ({ message, sessionId, skillId }) => {
+            // TODO (Elio): llamar a tu endpoint de estudio con apiClient.post(...)
+            throw new Error('Modo Estudio aún no implementado.');
+        },
+
+        // === ZONA DANIEL (Modo Efímero en memoria, sin MySQL) ===
+        EPHEMERAL: async ({ message, skillId }) => {
+            ephemeralHistory.push({ role: 'USER', content: message });
+            const response = await apiClient.post('/api/chat/ephemeral', {
+                message,
+                skillId
+            });
+            const reply = response.reply || response.content;
+            ephemeralHistory.push({ role: 'MODEL', content: reply });
+            return reply;
+        }
+    };
+
+    function setMode(mode) {
+        if (!modeHandlers[mode]) return;
+        currentMode = mode;
+        ChatUI.updateModeBadge(mode);
+
+        if (mode === 'EPHEMERAL') {
+            ephemeralHistory = [];
+            clearMessages();
+        }
+    }
+
+    function getMode() {
+        return currentMode;
+    }
+
+    async function handleSendMessage({ message, sessionId = null, skillId = null }) {
+        const cleanMessage = (message || '').trim();
+        if (!cleanMessage) return;
+
+        appendUserMessage(cleanMessage);
+        ChatUI.showLoading();
+
+        try {
+            const handler = modeHandlers[currentMode];
+            const aiReply = await handler({ message: cleanMessage, sessionId, skillId });
+            ChatUI.appendModelMessage(aiReply, currentMode);
+        } catch (error) {
+            ChatUI.showError(error);
+        } finally {
+            ChatUI.hideLoading();
+        }
+    }
+
+    function appendUserMessage(text) {
+        const container = document.getElementById('chat-messages');
+        if (!container) return;
+
+        const div = document.createElement('div');
+        div.className = 'message-bubble message-user';
+        div.textContent = text;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function clearMessages() {
+        const container = document.getElementById('chat-messages');
+        if (container) container.innerHTML = '';
+    }
+
+    function renderHistory(messages = []) {
+        clearMessages();
+        messages.forEach(msg => {
+            if (msg.role === 'USER') {
+                appendUserMessage(msg.content);
+            } else {
+                ChatUI.appendModelMessage(msg.content, currentMode);
+            }
+        });
+    }
+
+    return {
+        setMode,
+        getMode,
+        handleSendMessage,
+        appendUserMessage,
+        clearMessages,
+        renderHistory
+    };
+})();
