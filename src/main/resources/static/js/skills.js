@@ -211,16 +211,7 @@ async function deleteSkill(skill) {
 
 /* ---------- Inicializacion (la llama app.js) ---------- */
 
-function loadSkillsStylesheet() {
-    if (document.querySelector('link[href="/skills.css"]')) return;
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "/skills.css";
-    document.head.appendChild(link);
-}
-
 function initSkillsModule() {
-    loadSkillsStylesheet();
     ensureSkillsFeedbackBox();
 
     document.getElementById("skill-name-input").maxLength = SKILL_NAME_MAX_LENGTH;
