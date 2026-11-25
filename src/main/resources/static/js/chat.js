@@ -5,8 +5,13 @@ const chatModule = (() => {
     const modeHandlers = {
         // === ZONA SEBASTIÁN (Modo Estándar persistente) ===
         STANDARD: async ({ message, sessionId, skillId }) => {
-            // TODO (Sebastián): llamar a tu endpoint con apiClient.post(...)
-            throw new Error('Modo Estándar aún no implementado.');
+            if (sessionId === null || sessionId === undefined) {
+                throw new Error('Selecciona o crea una sesión antes de enviar mensajes.');
+            }
+            const response = await apiClient.post(`/api/sessions/${sessionId}/messages`, {
+                content: message
+            });
+            return response.content;
         },
 
         // === ZONA ELIO (Modo Estudio persistente) ===
