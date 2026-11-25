@@ -93,12 +93,37 @@ const chatModule = (() => {
         });
     }
 
+    function initChatModule() {
+        const form = document.getElementById("chat-form");
+        const input = document.getElementById("chat-input");
+        const modeSelect = document.getElementById("session-mode-select");
+
+        form?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const message = (input ? input.value : "").trim();
+            if (!message) return;
+
+            const sessionId = AppState.currentSessionId;
+            // currentSkillId se mantiene en app.js; fallback a la skill de la sesión activa.
+            const skillId = AppState.currentSkillId ?? AppState.currentSession?.skillId ?? null;
+
+            chatModule.handleSendMessage({ message, sessionId, skillId });
+
+            if (input) input.value = "";
+        });
+
+        modeSelect?.addEventListener("change", (e) => {
+            chatModule.setMode(e.target.value);
+        });
+    }
+
     return {
         setMode,
         getMode,
         handleSendMessage,
         appendUserMessage,
         clearMessages,
-        renderHistory
+        renderHistory,
+        initChatModule
     };
 })();
