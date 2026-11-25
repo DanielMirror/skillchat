@@ -1,0 +1,20 @@
+/* Estilos del modulo Sesiones (Sebastian). Base de .session-item en layout.css */
+.session-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.session-item-title {
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.session-item-meta {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
