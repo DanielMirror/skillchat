@@ -1,7 +1,7 @@
 // skills.js - Modulo de Gestion de Skills
-// Depende de app.js (se carga antes): API_BASE y AppState.
-
-const SKILLS_ENDPOINT = `${API_BASE}/skills`;
+// Depende de app.js solo para AppState, y solo dentro de funciones (se usan despues de DOMContentLoaded).
+// Ruta propia: el modulo no depende de que otro script se cargue antes.
+const SKILLS_ENDPOINT = "/api/skills";
 const SKILL_NAME_MAX_LENGTH = 100;
 
 /* ---------- Comunicacion con el backend ---------- */
