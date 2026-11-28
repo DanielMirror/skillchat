@@ -16,8 +16,14 @@ const chatModule = (() => {
 
         // === ZONA ELIO (Modo Estudio persistente) ===
         STUDY: async ({ message, sessionId, skillId }) => {
-            // TODO (Elio): llamar a tu endpoint de estudio con apiClient.post(...)
-            throw new Error('Modo Estudio aún no implementado.');
+            if (sessionId === null || sessionId === undefined) {
+                throw new Error('Selecciona o crea una sesión antes de enviar mensajes.');
+            }
+            // Mismo endpoint que STANDARD: ChatSessionService elige StudyChatMode por el modo de la sesión.
+            const response = await apiClient.post(`/api/sessions/${sessionId}/messages`, {
+                content: message
+            });
+            return response.content;
         },
 
         // === ZONA DANIEL (Modo Efímero en memoria, sin MySQL) ===
