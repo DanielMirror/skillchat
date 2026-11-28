@@ -13,47 +13,64 @@
 <body>
 <div class="app-layout">
     <!-- BARRA LATERAL (Modulo Sesiones e Historial) -->
-    <aside class="sidebar">
+    <aside id="app-sidebar" class="sidebar">
         <div class="sidebar-header">
-            <h1 class="brand-title">SkillChat</h1>
-            <button id="btn-open-new-session" class="btn btn-primary btn-full">+ Nuevo Chat</button>
+            <div id="brand-logo" class="brand">
+                <h1 class="brand-title">SkillChat</h1>
+            </div>
+            <button id="btn-toggle-sidebar" class="btn btn-secondary" type="button" title="Colapsar/Expandir barra lateral">&#9776;</button>
+            <button id="btn-new-chat" class="btn btn-primary btn-full" type="button">+ Nuevo Chat</button>
         </div>
 
         <div class="sidebar-section-title">Historial de Sesiones</div>
-        <ul id="sessions-list" class="sessions-list">
-            <!-- Renderizado dinamico desde sessions.js -->
-            <li class="empty-state">No hay sesiones activas</li>
-        </ul>
+        <input type="search" id="session-search-input" placeholder="Buscar chats...">
 
-        <div class="sidebar-footer">
-            <button id="btn-open-skills-modal" class="btn btn-secondary btn-full">Gestionar Skills</button>
+        <div id="sidebar-sessions">
+            <ul id="sessions-list" class="sessions-list">
+                <!-- Renderizado dinamico desde sessions.js -->
+                <li class="empty-state">No hay sesiones activas</li>
+            </ul>
         </div>
+
+        <footer class="sidebar-footer">
+            <button id="btn-open-skills-modal" class="btn btn-secondary btn-full" type="button">Gestionar Skills</button>
+            <input type="password" id="api-key-input" placeholder="Gemini API Key..." autocomplete="off">
+        </footer>
     </aside>
 
     <!-- AREA PRINCIPAL DE CONVERSACION (Modulo Chat / Motor IA) -->
     <main class="chat-main">
         <header class="chat-header">
-            <div>
+            <div class="chat-header-main">
                 <h2 id="current-session-title">Selecciona o crea una sesion</h2>
                 <div class="session-badges">
                     <span id="current-session-mode" class="badge badge-mode">MODO: -</span>
                     <span id="current-session-skill" class="badge badge-skill">SKILL: Ninguna</span>
                 </div>
             </div>
-            <div class="api-key-wrapper">
-                <input type="password" id="api-key-input" placeholder="Gemini API Key..." autocomplete="off">
+            <select id="new-chat-mode-select" class="chat-mode-select">
+                <option value="STANDARD" selected>Estandar (Historial)</option>
+                <option value="STUDY">Modo Estudio</option>
+                <option value="EPHEMERAL">Modo Efímero</option>
+            </select>
+            <div class="chat-actions">
+                <button id="btn-close-chat" class="btn btn-danger hidden" type="button" title="Cerrar conversacion">Cerrar</button>
+                <button id="btn-delete-session" class="btn btn-danger hidden" title="Eliminar sesion">Eliminar</button>
             </div>
-            <button id="btn-delete-session" class="btn btn-danger hidden" title="Eliminar sesion">Eliminar</button>
         </header>
 
-        <section id="chat-messages" class="chat-messages">
-            <div class="welcome-placeholder">
-                <h3>Bienvenido a SkillChat</h3>
-                <p>Crea una nueva sesion en el panel izquierdo, elige un modo de operacion y asigna una Skill personalizada para comenzar.</p>
-            </div>
-        </section>
+        <!-- Pantalla de bienvenida / estado vacio -->
+        <div id="chat-empty-state" class="chat-empty-state">
+            <h3>¿Por dónde empezamos?</h3>
+            <p>Selecciona una sesion del historial o inicia un nuevo chat para comenzar.</p>
+        </div>
 
+        <!-- Contenedor de burbujas de conversación -->
+        <section id="chat-messages" class="chat-messages hidden"></section>
+
+        <!-- Compositor de mensajes -->
         <form id="chat-form" class="chat-input-area">
+            <div id="skill-selector-slot" class="skill-selector-slot" title="Slot del selector de Skills (Willfrank)"></div>
             <textarea id="chat-input" rows="2" placeholder="Escribe tu mensaje aqui..." disabled required></textarea>
             <button id="btn-send-message" type="submit" class="btn btn-primary" disabled>Enviar</button>
         </form>
@@ -135,6 +152,8 @@
 
 <!-- Scripts modulares por integrante -->
 <script src="/js/apiClient.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
 <script src="/js/chatUI.js"></script>
 <script src="/js/skills.js"></script>
 <script src="/js/sessions.js"></script>
