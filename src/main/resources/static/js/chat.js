@@ -102,24 +102,70 @@ const chatModule = (() => {
     function initChatModule() {
         const form = document.getElementById("chat-form");
         const input = document.getElementById("chat-input");
-        const modeSelect = document.getElementById("session-mode-select");
+        const modeSelect = document.getElementById("new-chat-mode-select");
 
-        form?.addEventListener("submit", (e) => {
+        // Selector de modo del compositor. Solo tiene efecto mientras la vista
+        // este en borrador (empty-state visible). Willfrank no toca este select.
+        modeSelect?.addEventListener("change", (e) => {
+            const emptyState = document.getElementById("chat-empty-state");
+            if (emptyState && !emptyState.classList.contains("hidden")) {
+                chatModule.setMode(e.target.value);
+                ChatUI.updateModeBadge(e.target.value);
+            }
+        });
+
+        form?.addEventListener("submit", async (e) => {
             e.preventDefault();
             const message = (input ? input.value : "").trim();
             if (!message) return;
 
-            const sessionId = AppState.currentSessionId;
-            // currentSkillId se mantiene en app.js; fallback a la skill de la sesión activa.
             const skillId = AppState.currentSkillId ?? AppState.currentSession?.skillId ?? null;
+            const mode = chatModule.getMode();
 
-            chatModule.handleSendMessage({ message, sessionId, skillId });
+            // 1. Modo EFIMERAL: envio directo a /api/chat/ephemeral sin sesion persistente.
+            if (mode === 'EPHEMERAL') {
+                await chatModule.handleSendMessage({ message, sessionId: null, skillId });
+                AppUI.setViewMode('ACTIVE');
+                if (input) input.value = "";
+                return;
+            }
 
+            // 2. Modos persistentes (STANDARD / STUDY) sin sesion activa:
+            //    creacion perezosa de sesion a partir del primer mensaje.
+            if (!AppState.currentSessionId) {
+                const sessionsModule = window.sessionsModule;
+                if (sessionsModule && typeof sessionsModule.createSessionFromDraft === 'function') {
+                    try {
+                        const created = await sessionsModule.createSessionFromDraft({
+                            firstMessage: message,
+                            modeType: mode,
+                            skillId: AppState.currentSkillId ?? null
+                        });
+                        const newSessionId = created?.id ?? created?.sessionId ?? null;
+                        if (newSessionId != null) {
+                            AppState.currentSessionId = newSessionId;
+                            AppUI.setViewMode('ACTIVE');
+                            await chatModule.handleSendMessage({ message, sessionId: newSessionId, skillId });
+                        } else {
+                            ChatUI.showError({ message: 'No se pudo resolver el id de la sesion creada.' });
+                        }
+                    } catch (err) {
+                        ChatUI.showError(err);
+                    }
+                } else {
+                    // Sebastian aun no ha expuesto sessionsModule.createSessionFromDraft.
+                    ChatUI.showError({
+                        status: 503,
+                        message: 'El modulo de sesiones aún no esta disponible. Intenta de nuevo en unos instantes.'
+                    });
+                }
+                if (input) input.value = "";
+                return;
+            }
+
+            // 3. Sesion ya activa: enviar normalmente al hilo persistente.
+            await chatModule.handleSendMessage({ message, sessionId: AppState.currentSessionId, skillId });
             if (input) input.value = "";
-        });
-
-        modeSelect?.addEventListener("change", (e) => {
-            chatModule.setMode(e.target.value);
         });
     }
 
