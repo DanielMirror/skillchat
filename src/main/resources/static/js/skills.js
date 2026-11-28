@@ -1,6 +1,13 @@
-// skills.js - Modulo de Gestion de Skills
-// Depende de app.js solo para AppState, y solo dentro de funciones (se usan despues de DOMContentLoaded).
-// Ruta propia: el modulo no depende de que otro script se cargue antes.
+// skills.js - Modulo de Skills (Fase 2)
+// - CRUD de skills en el modal #modal-skills
+// - Selector compacto de skill montado en #skill-selector-slot
+//
+// Contrato con el resto del equipo:
+//   AppState.currentSkillId = id numerico de la skill, o null si no hay skill.
+//   Nunca una cadena vacia.
+//
+// Solo usa ids del contrato del DOM. AppState se toca unicamente dentro de funciones.
+
 const SKILLS_ENDPOINT = "/api/skills";
 const SKILL_NAME_MAX_LENGTH = 100;
 
@@ -36,7 +43,7 @@ async function loadSkills() {
     }
 }
 
-/* ---------- Mensajes de estado ---------- */
+/* ---------- Mensajes de estado del modal ---------- */
 
 function ensureSkillsFeedbackBox() {
     if (document.getElementById("skills-feedback")) return;
@@ -61,7 +68,7 @@ function clearSkillsFeedback() {
     box.className = "skills-feedback hidden";
 }
 
-/* ---------- Renderizado ---------- */
+/* ---------- Lista del modal ---------- */
 
 function renderSkillsList() {
     const list = document.getElementById("skills-list");
@@ -115,28 +122,135 @@ function renderSkillsList() {
     });
 }
 
-// Llena el selector del modal "Nueva Sesion" (lo usa sessions.js)
+/* ---------- Selector compacto (#skill-selector-slot) ---------- */
+
+function mountSkillSelector() {
+    const slot = document.getElementById("skill-selector-slot");
+    if (!slot || document.getElementById("skill-select")) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "skill-selector";
+
+    const select = document.createElement("select");
+    select.id = "skill-select";
+    select.className = "skill-select";
+    select.setAttribute("aria-label", "Skill del asistente");
+    select.addEventListener("change", handleSkillSelectChange);
+
+    // type="button" es obligatorio: el slot esta dentro de #chat-form
+    const manageBtn = document.createElement("button");
+    manageBtn.type = "button";
+    manageBtn.id = "btn-manage-skills";
+    manageBtn.className = "btn btn-secondary skill-manage-btn";
+    manageBtn.textContent = "\u2699";
+    manageBtn.title = "Gestionar skills";
+    manageBtn.setAttribute("aria-label", "Gestionar skills");
+    manageBtn.addEventListener("click", openSkillsModal);
+
+    wrapper.append(select, manageBtn);
+    slot.appendChild(wrapper);
+}
+
+function handleSkillSelectChange(event) {
+    const value = event.target.value;
+    AppState.currentSkillId = value === "" ? null : Number(value);
+}
+
 function populateSkillSelect() {
-    const select = document.getElementById("session-skill-select");
+    const select = document.getElementById("skill-select");
     if (!select) return;
 
-    const previous = select.value;
+    select.replaceChildren();
 
-    // se conserva solo la primera opcion: "Sin Skill"
-    while (select.options.length > 1) select.remove(1);
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = "Sin skill";
+    select.appendChild(none);
 
     AppState.skills.forEach(skill => {
         const option = document.createElement("option");
-        option.value = skill.id;
+        option.value = String(skill.id);
         option.textContent = skill.name;
         select.appendChild(option);
     });
 
-    const stillExists = AppState.skills.some(skill => String(skill.id) === previous);
-    select.value = stillExists ? previous : "";
+    // si la skill elegida se borro, se vuelve a "sin skill"
+    if (AppState.currentSkillId !== null
+        && !AppState.skills.some(skill => skill.id === AppState.currentSkillId)) {
+        AppState.currentSkillId = null;
+    }
+
+    refreshSkillSelector();
 }
 
-/* ---------- Formulario: crear, editar, borrar ---------- */
+// Estado de la vista, deducido de los ids congelados del contrato:
+//  DRAFT  -> #new-chat-mode-select visible
+//  EMPTY  -> #chat-empty-state visible y sin borrador
+//  ACTIVE -> cualquier otro caso (hay un chat abierto)
+function getChatViewState() {
+    const modeSelect = document.getElementById("new-chat-mode-select");
+    const emptyState = document.getElementById("chat-empty-state");
+    if (modeSelect && !modeSelect.classList.contains("hidden")) return "DRAFT";
+    if (emptyState && !emptyState.classList.contains("hidden")) return "EMPTY";
+    return "ACTIVE";
+}
+
+function refreshSkillSelector() {
+    const select = document.getElementById("skill-select");
+    if (!select) return;
+
+    const view = getChatViewState();
+    let skillId = null;
+    if (view === "DRAFT") {
+        skillId = AppState.currentSkillId;
+    } else if (view === "ACTIVE") {
+        skillId = AppState.currentSkillId ?? AppState.currentSession?.skillId ?? null;
+    }
+
+    const wanted = skillId === null || skillId === undefined ? "" : String(skillId);
+    const exists = Array.from(select.options).some(option => option.value === wanted);
+    select.value = exists ? wanted : "";
+    select.disabled = view !== "DRAFT";
+    select.title = view === "DRAFT"
+        ? "Skill para este chat"
+        : "La skill queda fija al crear el chat";
+}
+
+function watchChatViewState() {
+    // Nuevo chat: la eleccion de skill empieza limpia
+    document.getElementById("btn-new-chat")?.addEventListener("click", () => {
+        AppState.currentSkillId = null;
+        refreshSkillSelector();
+    });
+
+    // Chat guardado del historial: manda la skill de esa sesion, no la del borrador.
+    // Con currentSkillId en null, chat.js usa AppState.currentSession.skillId.
+    document.getElementById("sidebar-sessions")?.addEventListener("click", (event) => {
+        if (event.target.closest(".session-item")) {
+            AppState.currentSkillId = null;
+        }
+    }, true);
+
+    // Reaccionar a los cambios de vista sin tocar app.js
+    const observer = new MutationObserver(refreshSkillSelector);
+    ["new-chat-mode-select", "chat-empty-state"].forEach(id => {
+        const element = document.getElementById(id);
+        if (element) observer.observe(element, { attributes: true, attributeFilter: ["class"] });
+    });
+
+    // La etiqueta SKILL: del encabezado cambia cuando se abre otra sesion
+    const skillBadge = document.getElementById("current-session-skill");
+    if (skillBadge) {
+        observer.observe(skillBadge, { childList: true, characterData: true, subtree: true });
+    }
+}
+
+function openSkillsModal() {
+    document.getElementById("modal-skills")?.classList.remove("hidden");
+    loadSkills();
+}
+
+/* ---------- Formulario del modal: crear, editar, borrar ---------- */
 
 function startEditingSkill(skill) {
     document.getElementById("skill-id-input").value = skill.id;
@@ -213,6 +327,8 @@ async function deleteSkill(skill) {
 
 function initSkillsModule() {
     ensureSkillsFeedbackBox();
+    mountSkillSelector();
+    watchChatViewState();
 
     document.getElementById("skill-name-input").maxLength = SKILL_NAME_MAX_LENGTH;
     document.getElementById("form-skill").addEventListener("submit", handleSkillSubmit);
@@ -221,3 +337,5 @@ function initSkillsModule() {
 
     loadSkills();
 }
+
+
