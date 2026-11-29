@@ -1,8 +1,33 @@
-/* Estilos del modulo Sesiones (Sebastian). Base de .session-item en layout.css */
+/* Estilos del modulo Sesiones (Sebastian).
+   El scroll vertical (#app-sidebar / #sidebar-sessions) y el estado colapsado
+   ya estan definidos en layout.css por Daniel; aqui solo van los items y el buscador. */
+
+#session-search-input {
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+#session-search-input:focus {
+    outline: none;
+    border-color: var(--accent, #3b82f6);
+}
+
 .session-item {
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
+    min-width: 0;
+}
+
+.session-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0; /* permite recortar el titulo con ellipsis */
 }
 
 .session-item-title {
