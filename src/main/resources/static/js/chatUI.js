@@ -1,12 +1,10 @@
-// MODULO (Elio): indicadores de carga, alertas de error y render del Modo Estudio.
-// No depende de otros modulos. Expone el objeto global ChatUI para que chat.js
-// (o el modulo de envio de mensajes) lo use.
+// MODULO (Elio): carga, errores, render de respuestas (Markdown seguro) y boton Copiar.
+// Expone el objeto global ChatUI para que chat.js y sessions.js lo usen.
 //
-// Uso esperado desde el envio de mensajes:
-//   ChatUI.showLoading();
-//   try { ...fetch...; ChatUI.appendModelMessage(texto, modo); }
-//   catch (e) { ChatUI.showError(e); }
-//   finally { ChatUI.hideLoading(); }
+// Requiere (cargados en index.html ANTES de este archivo, via CDN):
+//   - marked      -> marked.parse(...)
+//   - DOMPurify   -> DOMPurify.sanitize(...)
+// Si alguna de las dos no esta disponible, se muestra el texto plano (nunca HTML sin sanitizar).
 
 const ChatUI = (() => {
     const STUDY_BLOCKS = {
@@ -22,6 +20,54 @@ const ChatUI = (() => {
     function scrollToBottom() {
         const c = messagesContainer();
         if (c) c.scrollTop = c.scrollHeight;
+    }
+
+    // ---------- Markdown seguro (marked + DOMPurify, sin regex caseras) ----------
+    let purifyHookInstalled = false;
+
+    function installPurifyHook() {
+        if (purifyHookInstalled || !window.DOMPurify) return;
+        // Los enlaces de las respuestas se abren en pestaña nueva y sin acceso a window.opener.
+        DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+            if (node.tagName === "A") {
+                node.setAttribute("target", "_blank");
+                node.setAttribute("rel", "noopener noreferrer");
+            }
+        });
+        purifyHookInstalled = true;
+    }
+
+    // Convierte Markdown a HTML sanitizado dentro de "target".
+    function renderMarkdownInto(target, markdown) {
+        if (window.marked && window.DOMPurify) {
+            installPurifyHook();
+            const html = marked.parse(markdown, { gfm: true, breaks: true });
+            target.innerHTML = DOMPurify.sanitize(html);
+        } else {
+            target.textContent = markdown;   // respaldo seguro: texto plano
+        }
+    }
+
+    // ---------- Boton Copiar ----------
+    function buildCopyButton(container) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-copy";
+        btn.textContent = "Copiar";
+        btn.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(container.dataset.rawText || "");
+                btn.textContent = "Copiado ✓";
+                btn.classList.add("copied");
+            } catch (e) {
+                btn.textContent = "No se pudo copiar";
+            }
+            setTimeout(() => {
+                btn.textContent = "Copiar";
+                btn.classList.remove("copied");
+            }, 2000);
+        });
+        return btn;
     }
 
     // ---------- Carga ----------
@@ -93,16 +139,51 @@ const ChatUI = (() => {
     }
 
     function buildPlainMessage(text) {
-        const div = document.createElement("div");
-        div.className = "message-bubble message-model";
-        div.textContent = text;
-        return div;
+        const bubble = document.createElement("div");
+        bubble.className = "message-bubble message-model";
+        bubble.dataset.rawText = text;          // Markdown original, para el boton Copiar
+
+        const content = document.createElement("div");
+        content.className = "message-content";
+        renderMarkdownInto(content, text);
+
+        bubble.append(content, buildCopyButton(bubble));
+        return bubble;
     }
 
-    // Divide el texto por los marcadores [EXPLICACION] / [PREGUNTA] / [EVALUACION].
+    // Primero se dividen los bloques [EXPLICACION] / [PREGUNTA] / [EVALUACION];
+    // despues se parsea a Markdown el contenido interno de cada bloque.
+    // (La division usa los marcadores del protocolo con StudyChatMode, no transforma Markdown.)
     function buildStudyMessage(text) {
+        const parts = splitStudyBlocks(text);
+        if (parts.length === 0) return buildPlainMessage(text);
+
         const wrapper = document.createElement("div");
         wrapper.className = "study-message";
+        wrapper.dataset.rawText = text;
+
+        parts.forEach(({ tag, body }) => {
+            const cfg = STUDY_BLOCKS[tag];
+            const block = document.createElement("div");
+            block.className = "study-block " + cfg.css;
+
+            const label = document.createElement("span");
+            label.className = "study-block-label";
+            label.textContent = cfg.label;
+
+            const content = document.createElement("div");
+            content.className = "message-content";
+            renderMarkdownInto(content, body.trim());
+
+            block.append(label, content);
+            wrapper.appendChild(block);
+        });
+
+        wrapper.appendChild(buildCopyButton(wrapper));
+        return wrapper;
+    }
+
+    function splitStudyBlocks(text) {
         const regex = /\[(EXPLICACION|PREGUNTA|EVALUACION)\]/g;
         const parts = [];
         let lastIndex = 0, lastTag = null, m;
@@ -112,21 +193,7 @@ const ChatUI = (() => {
             lastIndex = regex.lastIndex;
         }
         if (lastTag) parts.push({ tag: lastTag, body: text.slice(lastIndex) });
-        if (parts.length === 0) return buildPlainMessage(text);
-
-        parts.forEach(({ tag, body }) => {
-            const cfg = STUDY_BLOCKS[tag];
-            const block = document.createElement("div");
-            block.className = "study-block " + cfg.css;
-            const label = document.createElement("span");
-            label.className = "study-block-label";
-            label.textContent = cfg.label;
-            const content = document.createElement("div");
-            content.textContent = body.trim();
-            block.append(label, content);
-            wrapper.appendChild(block);
-        });
-        return wrapper;
+        return parts;
     }
 
     // ---------- Badge de modo ----------
