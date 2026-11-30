@@ -221,3 +221,120 @@
     min-width: 290px;
     flex-shrink: 0;
 }
+/* ---------- Rework tema claro en el modal de Skills ---------- */
+
+#modal-skills .skill-form input[type="text"],
+#modal-skills .skill-form input:not([type="hidden"]) {
+    width: 100%;
+    padding: 0.6rem 0.85rem !important;
+    border-radius: var(--radius-sm) !important;
+    border: var(--glass-border) !important;
+    background: rgba(255, 255, 255, 0.55) !important;
+    color: var(--text-primary) !important;
+    font: inherit;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    transition: var(--transition-smooth);
+}
+
+#modal-skills .skill-form input[type="text"]:focus,
+#modal-skills .skill-form input:not([type="hidden"]):focus {
+    outline: none;
+    border-color: var(--accent-primary) !important;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    background: var(--glass-bg-hover) !important;
+}
+
+/* Boton Guardar Skill: contraste firme en estado normal y al guardar */
+#modal-skills #form-skill button[type="submit"] {
+    background: var(--accent-primary, #0284c7) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(2, 132, 199, 0.45) !important;
+    border-radius: var(--radius-sm) !important;
+    font-weight: 600;
+}
+
+#modal-skills #form-skill button[type="submit"]:hover:not(:disabled) {
+    filter: brightness(0.94);
+}
+
+#modal-skills #form-skill button[type="submit"]:disabled {
+    background: rgba(2, 132, 199, 0.65) !important;
+    color: #ffffff !important;
+    opacity: 0.9 !important;
+    cursor: wait;
+}
+
+/* Botones Editar (verde) y Borrar (rojo) en cada skill */
+#modal-skills .skill-item-actions .btn-sm {
+    color: #ffffff !important;
+    font-weight: 600;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+#modal-skills .skill-item-actions button:first-child {
+    background: #16a34a !important;
+    border: 1px solid #15803d !important;
+}
+
+#modal-skills .skill-item-actions button:first-child:hover:not(:disabled) {
+    background: #15803d !important;
+}
+
+#modal-skills .skill-item-actions button:last-child {
+    background: #dc2626 !important;
+    border: 1px solid #b91c1c !important;
+}
+
+#modal-skills .skill-item-actions button:last-child:hover:not(:disabled) {
+    background: #b91c1c !important;
+}
+
+/* ---------- Detalles finales: degradado SkillChat en titulos, nombres y Guardar Skill ---------- */
+
+#modal-skills .modal-header h3,
+#modal-skills .skill-form h4,
+#modal-skills .skills-list-container h4,
+#modal-skills .skill-item-name {
+    background: linear-gradient(135deg, #2596e8 0%, #6366f1 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+#modal-skills #form-skill button[type="submit"] {
+    background: linear-gradient(135deg, #2596e8 0%, #6366f1 100%) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: none !important;
+    border-radius: 14px !important;
+    padding: 0.65rem 1.35rem !important;
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(59, 130, 246, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+#modal-skills #form-skill button[type="submit"]:hover:not(:disabled) {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.34);
+}
+
+#modal-skills #form-skill button[type="submit"]:disabled {
+    background: linear-gradient(135deg, rgba(37, 150, 232, 0.72) 0%, rgba(99, 102, 241, 0.72) 100%) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    opacity: 0.9 !important;
+    transform: none;
+    cursor: wait;
+}
+
+/* ---------- Tamano y peso de letra en Gestionar Skills ---------- */
+
+#app-sidebar .sidebar-footer #btn-open-skills-modal {
+    font-size: 0.8rem !important;
+    font-weight: 500 !important;
+}
+
