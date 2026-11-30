@@ -190,7 +190,7 @@ body {
 
 .message-bubble {
     max-width: 75%;
-    padding: 0.85rem 1rem;
+    padding: 0.85rem 2rem;
     border-radius: 10px;
     line-height: 1.5;
     white-space: pre-wrap;
