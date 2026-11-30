@@ -131,8 +131,10 @@ body {
     grid-template-columns: 66px 1fr;
 }
 
+/* Al colapsar el sidebar, la columna del layout se ajusta a su ancho
+   y el area del chat ocupa el espacio liberado. */
 .app-layout:has(#app-sidebar.sidebar-collapsed) {
-    grid-template-columns: 66px 1fr;
+    grid-template-columns: auto 1fr;
 }
 
 /* ========== Utilitarios de estado (NO TOCAR) ========== */
