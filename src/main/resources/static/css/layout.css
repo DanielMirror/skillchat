@@ -131,6 +131,10 @@ body {
     grid-template-columns: 66px 1fr;
 }
 
+.app-layout:has(#app-sidebar.sidebar-collapsed) {
+    grid-template-columns: 66px 1fr;
+}
+
 /* ========== Utilitarios de estado (NO TOCAR) ========== */
 .hidden {
     display: none !important;
