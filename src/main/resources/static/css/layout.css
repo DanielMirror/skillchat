@@ -1,368 +1,242 @@
-/* Variables y reset */
+/* ==========================================================================
+   layout.css — Sistema de diseño Light Frosted Glassmorphism (SkillChat)
+   Estética Apple visionOS: cristal blanco, altamente transparente, limpio y luminoso.
+   ==========================================================================
+   Tokens CSS (:root) disponibles para todo el equipo:
+   Sebastián (sessions.css), Elio (chat.css), Willfrank (skills.css).
+   
+   --- Superficies de Vidrio (jerarquía de opacidad) ---
+   --glass-bg-subtle   : rgba(255, 255, 255, 0.36)  — tarjetas en reposo, secundarios
+   --glass-bg          : rgba(255, 255, 255, 0.52)  — sidebar, cabecera, paneles principales
+   --glass-bg-strong   : rgba(255, 255, 255, 0.68)  — compositor flotante, burbujas del modelo
+   --glass-bg-hover    : rgba(255, 255, 255, 0.78)  — estados hover interactivos
+   --glass-bg-elevated : rgba(255, 255, 255, 0.88)  — modales, popovers, <select> desplegados
+   
+   --- Desenfoque y reflejos especulares (vidrio fino) ---
+   --glass-blur        : blur(18px) saturate(160%)
+   --glass-blur-heavy  : blur(26px) saturate(180%)
+   --glass-border      : 1px solid rgba(255, 255, 255, 0.72)
+   --glass-border-subtle: 1px solid rgba(15, 23, 42, 0.07)
+   --glass-highlight   : inset 0 1px 1px 0 rgba(255, 255, 255, 0.95)  — reflejo superior nítido
+   --glass-shadow      : 0 8px 32px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04)
+   --glass-shadow-elevated: 0 20px 48px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05)
+   
+   --- Tipografía de alto contraste y acentos finos ---
+   --text-primary   : #0f172a   — Slate 900, lectura nítida sobre cristal claro
+   --text-secondary : #475569   — Slate 600
+   --text-muted     : #64748b   — Slate 500
+   --accent-primary : #0284c7   — Azul cristal profundo
+   --accent-secondary: #4f46e5  — Índigo refinado
+   --accent-soft    : rgba(2, 132, 199, 0.10)
+   --accent-border  : rgba(2, 132, 199, 0.28)
+   --accent-gradient: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%)
+   --danger-color   : #dc2626
+   --danger-bg      : rgba(220, 38, 38, 0.08)
+   
+   --- Radios y transiciones ---
+   --radius-sm      : 10px
+   --radius-md      : 14px
+   --radius-lg      : 18px
+   --radius-xl      : 24px
+   --transition-smooth: all 0.24s cubic-bezier(0.16, 1, 0.3, 1)
+   
+   --- Aliases de retrocompatibilidad (sessions.css / chat.css / skills.css) ---
+   --border-color : rgba(255, 255, 255, 0.72)   (= color base de --glass-border)
+   --accent       : #0284c7                     (= --accent-primary)
+   --msg-model    : var(--glass-bg-subtle)
+   --bg-surface   : var(--glass-bg)
+   --bg-input     : var(--glass-bg)
+   --danger       : #dc2626                     (= --danger-color)
+   ========================================================================== */
+
 :root {
-    --bg-app: #0f172a;
-    --bg-sidebar: #1e293b;
-    --bg-surface: #1e293b;
-    --bg-input: #0f172a;
-    --border-color: #334155;
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --accent: #3b82f6;
-    --accent-hover: #2563eb;
-    --danger: #ef4444;
-    --msg-user: #2563eb;
-    --msg-model: #334155;
+    /* Superficies de Vidrio */
+    --glass-bg-subtle: rgba(255, 255, 255, 0.36);
+    --glass-bg: rgba(255, 255, 255, 0.52);
+    --glass-bg-strong: rgba(255, 255, 255, 0.68);
+    --glass-bg-hover: rgba(255, 255, 255, 0.78);
+    --glass-bg-elevated: rgba(255, 255, 255, 0.88);
+
+    /* Desenfoque y reflejos especulares */
+    --glass-blur: blur(18px) saturate(160%);
+    --glass-blur-heavy: blur(26px) saturate(180%);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.72);
+    --glass-border-subtle: 1px solid rgba(15, 23, 42, 0.07);
+    --glass-highlight: inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
+    --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --glass-shadow-elevated: 0 20px 48px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);
+
+    /* Tipografía de alto contraste y acentos finos */
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --accent-primary: #0284c7;
+    --accent-secondary: #4f46e5;
+    --accent-soft: rgba(2, 132, 199, 0.10);
+    --accent-border: rgba(2, 132, 199, 0.28);
+    --accent-gradient: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+    --danger-color: #dc2626;
+    --danger-bg: rgba(220, 38, 38, 0.08);
+
+    /* Radios y transiciones */
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --transition-smooth: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Aliases de retrocompatibilidad */
+    --border-color: rgba(255, 255, 255, 0.72);
+    --accent: #0284c7;
+    --msg-model: var(--glass-bg-subtle);
+    --bg-surface: var(--glass-bg);
+    --bg-input: var(--glass-bg);
+    --danger: #dc2626;
 }
 
+/* ========== Reset y base ========== */
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html, body {
+    height: 100%;
 }
 
 body {
-    background-color: var(--bg-app);
+    background-color: #eef3f9;
     color: var(--text-primary);
     height: 100vh;
     overflow: hidden;
+    /* Esferas de luz pastel difusas para que la refracción del cristal sea visible */
+    background-image:
+        radial-gradient(600px 400px at 10% -10%, rgba(56, 189, 248, 0.16)),
+        radial-gradient(500px 500px at 110% 110%, rgba(129, 140, 248, 0.14)),
+        radial-gradient(400px 400px at 50% 50%, rgba(255, 255, 255, 0.8));
+    background-repeat: no-repeat;
+    background-attachment: fixed;
 }
 
 .app-layout {
     display: grid;
     grid-template-columns: 280px 1fr;
     height: 100vh;
-    transition: grid-template-columns 0.28s ease;
+    transition: grid-template-columns 0.28s var(--transition-smooth);
 }
 
 .app-layout.sidebar-collapsed {
     grid-template-columns: 66px 1fr;
 }
 
-/* Sidebar */
-.sidebar {
-    background-color: var(--bg-sidebar);
-    border-right: 1px solid var(--border-color);
-    display: flex;
-    flex-direction: column;
-    padding: 1rem;
-    gap: 1rem;
+/* ========== Utilitarios de estado (NO TOCAR) ========== */
+.hidden {
+    display: none !important;
 }
 
-.sidebar-header {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-/* Sidebar: estructura flex vertical congelada (#app-sidebar) */
+/* ========== Sidebar (#app-sidebar) ========== */
+/* Contrato: height: 100vh; overflow: hidden; */
 #app-sidebar {
     height: 100vh;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     min-width: 0;
+    position: relative;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-right: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    z-index: 20;
+    transition: width 0.28s var(--transition-smooth), min-width 0.28s var(--transition-smooth), max-width 0.28s var(--transition-smooth);
+}
+
+.sidebar-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem 1rem 0.75rem;
+    z-index: 1;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
 
 .brand-title {
     font-size: 1.25rem;
-    margin-bottom: 0.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--text-primary);
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 
-#btn-toggle-sidebar {
-    margin-bottom: 0.75rem;
+#btn-toggle-sidebar,
+#btn-new-chat {
+    width: 100%;
+    z-index: 1;
+}
+
+#btn-new-chat {
+    background: var(--accent-gradient);
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.25);
+    border-radius: var(--radius-md);
+}
+
+#btn-new-chat:hover:not(:disabled) {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgba(2, 132, 199, 0.3);
 }
 
 .sidebar-section-title {
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    padding: 0 1rem;
+    margin-bottom: 0.25rem;
+    z-index: 1;
 }
 
-.sessions-list {
-    list-style: none;
-    flex: 1;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-.session-item {
-    padding: 0.65rem 0.75rem;
-    border-radius: 6px;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: background 0.15s;
-}
-
-.session-item:hover, .session-item.active {
-    background-color: rgba(59, 130, 246, 0.15);
-    border-color: var(--accent);
-}
-
-/* Main Chat Area */
-.chat-main {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-}
-
-.chat-header {
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-}
-
-.chat-header-main {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    min-width: 0;
-}
-
-.chat-header-main h2 {
-    margin: 0;
-    font-size: 1.1rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.session-badges {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0;
-}
-
-.badge {
-    font-size: 0.75rem;
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
-    background-color: var(--bg-sidebar);
-    border: 1px solid var(--border-color);
-    color: var(--text-secondary);
-}
-
-/* Contenedor de botones de accion en la cabecera (evita empuje entre Cerrar y Eliminar) */
-.chat-actions {
-    display: flex;
-    gap: 0.5rem;
-    flex-shrink: 0;
-}
-
-.chat-actions .btn {
-    width: auto;
-    padding: 0.45rem 0.9rem;
-    font-size: 0.85rem;
-}
-
-/* Selector de modo en la cabecera (zona superior, sin empujar demas elementos) */
-.chat-mode-select {
-    width: auto;
-    min-width: 150px;
-    max-width: 200px;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.85rem;
-    flex-shrink: 0;
-}
-
-.chat-messages {
-    flex: 1;
-    padding: 1.5rem;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-.welcome-placeholder {
-    margin: auto;
-    text-align: center;
-    max-width: 420px;
-    color: var(--text-secondary);
-}
-
-.message-bubble {
-    max-width: 75%;
-    padding: 0.85rem 2rem;
-    border-radius: 10px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-}
-
-.message-user {
-    align-self: flex-end;
-    background-color: var(--msg-user);
-    color: #fff;
-}
-
-.message-model {
-    align-self: flex-start;
-    background-color: var(--msg-model);
-    color: var(--text-primary);
-}
-
-.chat-input-area {
-    padding: 1rem 1.5rem;
-    border-top: 1px solid var(--border-color);
-    display: flex;
-    gap: 0.75rem;
-    align-items: flex-end;
-}
-
-/* Inputs & Buttons */
-input, select, textarea {
-    width: 100%;
-    padding: 0.6rem 0.75rem;
-    border-radius: 6px;
-    border: 1px solid var(--border-color);
-    background-color: var(--bg-input);
-    color: var(--text-primary);
-    font-size: 0.9rem;
-}
-
-.btn {
-    padding: 0.6rem 1rem;
-    border-radius: 6px;
-    border: none;
-    cursor: pointer;
-    font-weight: 500;
-    font-size: 0.9rem;
-}
-
-.btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.btn-full { width: 100%; }
-.btn-primary { background-color: var(--accent); color: #fff; }
-.btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); }
-.btn-secondary { background-color: var(--border-color); color: var(--text-primary); }
-.btn-danger { background-color: var(--danger); color: #fff; }
-
-/* Modals */
-.modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.7);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 50;
-}
-
-.hidden { display: none !important; }
-
-.modal-content {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    width: 100%;
-    max-width: 460px;
-    padding: 1.25rem;
-}
-
-.modal-lg { max-width: 780px; }
-
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1rem;
-}
-
-.btn-close {
-    background: none;
-    border: none;
-    color: var(--text-secondary);
-    font-size: 1.5rem;
-    cursor: pointer;
-}
-
-.modal-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-}
-
-.modal-body label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-}
-
-.modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-}
-
-.skills-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.25rem;
-}
-
-.skills-list {
-    list-style: none;
-    max-height: 280px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-}
-
-/* Pie de la barra lateral: Gestion de Skills y API Key */
-.sidebar-footer {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-top: auto;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border-color);
-}
-
-#api-key-input {
+/* Buscador de sesiones tipo cápsula de vidrio translúcido */
+#session-search-input {
     width: 100%;
     min-width: 0;
-    max-width: none;
-    padding: 0.5rem 0.75rem;
-    border-radius: 6px;
-    border: 1px solid var(--border-color);
-    background-color: var(--bg-input);
+    padding: 0.55rem 0.9rem;
+    border-radius: var(--radius-md);
+    border: var(--glass-border);
+    background: rgba(255, 255, 255, 0.55);
     color: var(--text-primary);
     font-size: 0.85rem;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    transition: var(--transition-smooth);
+    z-index: 1;
 }
 
-#api-key-input::placeholder {
-    color: var(--text-secondary);
-    opacity: 0.8;
+#session-search-input::placeholder {
+    color: var(--text-muted);
 }
 
-#api-key-input:focus {
+#session-search-input:focus {
     outline: none;
-    border-color: var(--accent);
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    background: var(--glass-bg-hover);
 }
 
-/* =========================
-   Fase 2 - Nuevo contrato DOM (Daniel)
-   Selectores congelados: #app-sidebar, #sidebar-sessions, #session-search-input,
-   #brand-logo, #btn-toggle-sidebar, #btn-new-chat, #btn-close-chat,
-   #chat-empty-state, #new-chat-mode-select, #skill-selector-slot
-   ========================= */
-
-/* Contenedor de lista de sesiones: scroll vertical preparado */
+/* Contrato: flex: 1; min-height: 0; overflow-y: auto; */
 #sidebar-sessions {
     flex: 1;
     min-height: 0;
@@ -370,10 +244,10 @@ input, select, textarea {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding-top: 0.5rem;
+    padding: 0.5rem 1rem 1rem;
 }
 
-/* Evitar doble scroll: #sidebar-sessions es el contenedor scrollable */
+/* Evitar doble scroll: el contenedor scrollable es #sidebar-sessions */
 #sidebar-sessions .sessions-list,
 #sessions-list {
     overflow-y: visible;
@@ -381,64 +255,100 @@ input, select, textarea {
     min-height: 0;
 }
 
-/* Input de busqueda de sesiones */
-#session-search-input {
-    width: 100%;
+.sessions-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.session-item {
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    border: var(--glass-border-subtle);
+    background: var(--glass-bg-subtle);
+    color: var(--text-primary);
+    transition: var(--transition-smooth);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.session-item:hover {
+    background: var(--glass-bg-hover);
+    border-color: var(--accent-border);
+    transform: translateX(2px);
+}
+
+.session-item.active {
+    background: var(--glass-bg-elevated);
+    border-color: var(--accent-border);
+    box-shadow: inset 0 0 0 1px var(--accent-primary), var(--glass-shadow);
+}
+
+.session-item-info {
     min-width: 0;
 }
 
-/* Slot reservado para el selector de Skills de Willfrank */
-#skill-selector-slot {
-    width: auto;
-    min-width: 140px;
-    max-width: 200px;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
+.session-item-title {
     font-size: 0.85rem;
-    color: var(--text-secondary);
-    flex-shrink: 0;
-}
-
-/* Empty state centrado */
-#chat-empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    min-height: 0;
-    text-align: center;
-    color: var(--text-secondary);
-    padding: 2rem 1rem;
-    gap: 0.75rem;
-}
-
-#chat-empty-state h3 {
-    margin: 0;
-    font-size: 1.25rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: var(--text-primary);
 }
 
-#chat-empty-state p {
-    margin: 0;
-    font-size: 0.95rem;
+.session-item-meta {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
-/* Compositor: textarea expande y los selects mantienen ancho compacto */
-#chat-form {
-    align-items: flex-end;
+/* Pie del sidebar: API key en cápsula de vidrio translúcido */
+.sidebar-footer {
+    display: flex;
+    flex-direction: column;
     gap: 0.5rem;
+    margin-top: auto;
+    padding: 1rem;
+    border-top: var(--glass-border);
+    background: rgba(255, 255, 255, 0.3);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    z-index: 1;
 }
 
-#chat-form textarea {
-    width: auto;
-    flex: 1;
+#api-key-input {
+    width: 100%;
     min-width: 0;
-    resize: vertical;
+    max-width: none;
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: var(--glass-border);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    transition: var(--transition-smooth);
 }
 
-/* Estado colapsado de la barra lateral: elementos internos desaparecen completamente */
+#api-key-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.8;
+}
+
+#api-key-input:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    background: var(--glass-bg-hover);
+}
+
+/* ========== Estado colapsado de la barra lateral ========== */
 #app-sidebar.sidebar-collapsed {
     width: 66px;
     min-width: 66px;
@@ -449,9 +359,8 @@ input, select, textarea {
 }
 
 #app-sidebar.sidebar-collapsed .sidebar-header {
-    display: block;
-    text-align: center;
-    padding: 0;
+    padding: 1rem 0 0.5rem;
+    align-items: center;
 }
 
 #app-sidebar.sidebar-collapsed #btn-toggle-sidebar {
@@ -492,14 +401,494 @@ input, select, textarea {
     display: none;
 }
 
-#app-sidebar.sidebar-collapsed #btn-toggle-sidebar {
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    margin: 0 auto 0.75rem;
-    align-self: center;
+/* ========== Área principal de chat ========== */
+.chat-main {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    min-height: 0;
+    position: relative;
+}
+
+/* Cabecera del chat en cristal esmerilado blanco */
+.chat-header {
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur-heavy);
+    -webkit-backdrop-filter: var(--glass-blur-heavy);
+    border-bottom: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+}
+
+.chat-header-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.chat-header-main h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.session-badges {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0;
+}
+
+.badge {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px; /* estilo cápsula */
+    border: var(--glass-border);
+    background: var(--glass-bg-subtle);
+    color: var(--text-secondary);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    white-space: nowrap;
+    transition: var(--transition-smooth);
+}
+
+/* Contenedor de botones de acción en la cabecera (evita empuje entre Cerrar y Eliminar) */
+.chat-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+/* Selector de modo en la cabecera */
+.chat-mode-select {
+    width: auto;
+    min-width: 150px;
+    max-width: 220px;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.85rem;
+    border-radius: var(--radius-md);
+    border: var(--glass-border);
+    background: var(--glass-bg-elevated);
+    color: var(--text-primary);
+    backdrop-filter: var(--glass-blur-heavy);
+    -webkit-backdrop-filter: var(--glass-blur-heavy);
+    flex-shrink: 0;
+    transition: var(--transition-smooth);
+    appearance: none;
+    cursor: pointer;
+}
+
+.chat-mode-select:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.chat-mode-select option {
+    background: #ffffff;
+    color: var(--text-primary);
+}
+
+/* Botones de acción en cabecera */
+.chat-actions .btn {
+    width: auto;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+/* ========== Mensajes ========== */
+.chat-messages {
+    flex: 1;
+    min-height: 0;
+    padding: 1.5rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Scrollbar del área de mensajes */
+.chat-messages::-webkit-scrollbar {
+    width: 6px;
+}
+.chat-messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+.chat-messages::-webkit-scrollbar-thumb {
+    background: rgba(15, 23, 42, 0.16);
+    border-radius: 3px;
+}
+.chat-messages::-webkit-scrollbar-thumb:hover {
+    background: rgba(15, 23, 42, 0.28);
+}
+
+.welcome-placeholder {
+    margin: auto;
+    text-align: center;
+    max-width: 420px;
+    color: var(--text-secondary);
+}
+
+.message-bubble {
+    max-width: 75%;
+    padding: 0.85rem 1.25rem;
+    border-radius: var(--radius-lg);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    transition: var(--transition-smooth);
+}
+
+/* Reglas base de respaldo (fallback) para burbujas */
+.message-user {
+    align-self: flex-end;
+    background: rgba(14, 165, 233, 0.12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(14, 165, 233, 0.25);
+    color: var(--text-primary);
+    box-shadow: var(--glass-highlight);
+}
+
+.message-model {
+    align-self: flex-start;
+    background: var(--glass-bg-strong);
+    border: var(--glass-border);
+    color: var(--text-primary);
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+/* ========== Empty state ========== */
+#chat-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 0;
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 2rem 1rem;
+    gap: 0.75rem;
+}
+
+#chat-empty-state h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+#chat-empty-state p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+/* ========== Compositor flotante (#chat-form) ========== */
+#chat-form {
+    padding: 1rem 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+    position: sticky;
+    bottom: 0;
+    z-index: 15;
+    background: var(--glass-bg-strong);
+    backdrop-filter: var(--glass-blur-heavy);
+    -webkit-backdrop-filter: var(--glass-blur-heavy);
+    border-top: var(--glass-border);
+    box-shadow: var(--glass-shadow-elevated);
+}
+
+#skill-selector-slot {
+    width: auto;
+    min-width: 290px;      /* requerido por Willfrank: desplegable + botón ⚙️ sin recortarse */
+    max-width: none;
+    overflow: visible;     /* requerido por Willfrank */
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
+
+#chat-form textarea#chat-input,
+#chat-input {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    padding: 0.7rem 1rem;
+    border-radius: var(--radius-xl);
+    border: var(--glass-border);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    resize: vertical;
+    min-height: 44px;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    transition: var(--transition-smooth);
+    box-shadow: var(--glass-highlight);
+}
+
+#chat-input:focus,
+#chat-form:focus-within #chat-input {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: var(--glass-highlight), 0 0 0 3px var(--accent-soft);
+    background: var(--glass-bg-hover);
+}
+
+#chat-input::placeholder {
+    color: var(--text-muted);
+}
+
+#chat-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Botón enviar con gradiente de acento y texto blanco */
+#btn-send-message {
+    padding: 0.7rem 1.25rem;
+    border-radius: var(--radius-xl);
+    border: none;
+    background: var(--accent-gradient);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.3);
+    transition: var(--transition-smooth);
+}
+
+#btn-send-message:hover:not(:disabled) {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgba(2, 132, 199, 0.35);
+}
+
+#btn-send-message:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    filter: none;
+}
+
+/* ========== Botones genéricos (.btn) con estilo Light Glass ========== */
+.btn {
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius-md);
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: var(--transition-smooth);
+    background: var(--glass-bg);
+    border: var(--glass-border);
+    color: var(--text-primary);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-highlight);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn:hover:not(:disabled) {
+    background: var(--glass-bg-hover);
+    border-color: var(--accent-border);
+}
+
+.btn-full { width: 100%; }
+
+.btn-primary {
+    background: var(--accent-gradient);
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.3);
+    border-radius: var(--radius-md);
+}
+
+.btn-primary:hover:not(:disabled) {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgba(2, 132, 199, 0.35);
+}
+
+.btn-secondary {
+    background: var(--glass-bg);
+    border: var(--glass-border);
+    color: var(--text-primary);
+    border-radius: var(--radius-md);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: var(--glass-bg-hover);
+    border-color: var(--accent-border);
+}
+
+.btn-danger {
+    background: var(--danger-bg);
+    border: 1px solid rgba(220, 38, 38, 0.35);
+    color: var(--danger-color);
+    border-radius: var(--radius-md);
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: rgba(220, 38, 38, 0.14);
+    border-color: var(--danger-color);
+}
+
+/* ========== Modales (Light Glass elevado) ========== */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.22);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
+    z-index: 50;
+    padding: 1rem;
+}
+
+.modal-content {
+    background: var(--glass-bg-elevated);
+    backdrop-filter: var(--glass-blur-heavy);
+    -webkit-backdrop-filter: var(--glass-blur-heavy);
+    border: var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--glass-shadow-elevated), var(--glass-highlight);
+    width: 100%;
+    max-width: 460px;
+    padding: 1.5rem;
+    color: var(--text-primary);
+    position: relative;
+    overflow: hidden;
+}
+
+.modal-lg {
+    max-width: 780px;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: var(--glass-border-subtle);
+}
+
+.modal-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.btn-close {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 1.5rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0.2rem;
+    border-radius: var(--radius-sm);
+}
+
+.btn-close:hover {
+    color: var(--text-primary);
+    background: var(--glass-bg-hover);
+}
+
+.modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.modal-body label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: var(--glass-border-subtle);
+}
+
+.skills-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+}
+
+.skills-list {
+    list-style: none;
+    max-height: 280px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+/* ========== Scrollbars globales (WebKit + Firefox) ========== */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(15, 23, 42, 0.16);
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(15, 23, 42, 0.28);
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(15, 23, 42, 0.16) transparent;
 }
