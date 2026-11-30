@@ -27,6 +27,8 @@ window.AppUI = {
             if (titleEl) titleEl.textContent = "Selecciona o crea una sesion";
             if (skillEl) skillEl.textContent = "SKILL: Ninguna";
             if (deleteBtn) deleteBtn.classList.add("hidden");
+            // Reset explícito de la skill activa (nunca "" segun contrato del equipo)
+            AppState.currentSkillId = null;
         }
 
         if (mode === "EMPTY") {

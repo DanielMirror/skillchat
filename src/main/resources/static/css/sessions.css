@@ -1,45 +1,87 @@
 /* Estilos del modulo Sesiones (Sebastian).
-   El scroll vertical (#app-sidebar / #sidebar-sessions) y el estado colapsado
-   ya estan definidos en layout.css por Daniel; aqui solo van los items y el buscador. */
+   Light Frosted Glassmorphism: consume exclusivamente las variables
+   definidas en layout.css (:root). El scroll vertical y el estado colapsado
+   ya estan definidos en layout.css; aqui solo van los items y el buscador. */
 
+/* Buscador de sesiones: capsula de vidrio translúcido (sobrescribe layout.css con mismo nivel de especificidad, orden posterior) */
 #session-search-input {
-    padding: 0.5rem 0.75rem;
-    border-radius: 6px;
-    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
-    background: transparent;
-    color: inherit;
+    padding: 0.55rem 0.9rem;
+    border-radius: var(--radius-md);
+    border: var(--glass-border);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--text-primary);
     font: inherit;
+    font-size: 0.85rem;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    transition: var(--transition-smooth);
+    width: 100%;
+    min-width: 0;
+}
+
+#session-search-input::placeholder {
+    color: var(--text-muted);
 }
 
 #session-search-input:focus {
     outline: none;
-    border-color: var(--accent, #3b82f6);
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    background: var(--glass-bg-hover);
 }
 
+/* Items del historial como láminas de vidrio sutil */
 .session-item {
     display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
+    align-items: center;
+    gap: 0.6rem;
     min-width: 0;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    border: var(--glass-border-subtle);
+    background: var(--glass-bg-subtle);
+    color: var(--text-primary);
+    transition: var(--transition-smooth);
+    overflow: hidden;
+}
+
+.session-item:hover {
+    background: var(--glass-bg-hover);
+    border-color: var(--accent-border);
+    transform: translateX(2px);
+}
+
+.session-item.active {
+    background: var(--glass-bg-elevated);
+    border-color: var(--accent-border);
+    box-shadow: inset 0 0 0 1px var(--accent-primary), var(--glass-shadow);
 }
 
 .session-item-info {
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
-    min-width: 0; /* permite recortar el titulo con ellipsis */
+    min-width: 0;
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
 }
 
 .session-item-title {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    color: var(--text-primary);
+    display: block;
 }
 
 .session-item-meta {
     font-size: 0.7rem;
-    color: var(--text-secondary);
+    color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }

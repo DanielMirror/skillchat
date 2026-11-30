@@ -1,5 +1,6 @@
-/* chat.css - Elio: indicadores de carga, alertas de error y estilos del Modo Estudio.
-   Usa las variables definidas en styles.css (:root). */
+/* chat.css - Elio: indicadores de carga, alertas de error, burbujas de conversación,
+   Markdown parseado, bloques de código, botón Copiar y tarjetas de Modo Estudio.
+   Light Frosted Glassmorphism: consume exclusivamente las variables de layout.css (:root). */
 
 /* ---------- Indicador de carga ("escribiendo...") ---------- */
 .loading-bubble {
@@ -7,8 +8,12 @@
     display: flex;
     gap: 0.35rem;
     padding: 0.85rem 1rem;
-    border-radius: 10px;
-    background-color: var(--msg-model);
+    border-radius: var(--radius-lg);
+    background-color: var(--glass-bg-subtle);
+    border: var(--glass-border-subtle);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-highlight);
 }
 
 .loading-bubble span {
@@ -23,11 +28,11 @@
 .loading-bubble span:nth-child(3) { animation-delay: 0.3s; }
 
 @keyframes typing-bounce {
-    0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+    0%, 80%, 100% { opacity: 0.35; transform: translateY(0); }
     40% { opacity: 1; transform: translateY(-4px); }
 }
 
-/* ---------- Alertas visuales de error ---------- */
+/* ---------- Alertas visuales de error (toasts) ---------- */
 .toast-container {
     position: fixed;
     top: 1rem;
@@ -36,29 +41,179 @@
     flex-direction: column;
     gap: 0.5rem;
     z-index: 1000;
+    pointer-events: none;
 }
 
 .toast {
     max-width: 360px;
     padding: 0.75rem 1rem;
-    border-radius: 8px;
-    border-left: 4px solid var(--danger);
-    background-color: var(--bg-surface);
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--danger-color);
+    background: var(--glass-bg-elevated);
+    backdrop-filter: var(--glass-blur-heavy);
+    -webkit-backdrop-filter: var(--glass-blur-heavy);
+    border: var(--glass-border);
     color: var(--text-primary);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--glass-shadow-elevated);
     font-size: 0.9rem;
     line-height: 1.4;
+    pointer-events: auto;
+    animation: slideIn 0.24s var(--transition-smooth);
+}
+
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
 }
 
 .toast-title {
     display: block;
     margin-bottom: 0.2rem;
     font-weight: 600;
-    color: var(--danger);
+    color: var(--danger-color);
 }
 
 .toast-warning { border-left-color: #f59e0b; }
 .toast-warning .toast-title { color: #f59e0b; }
+
+/* ---------- Contenido Markdown renderizado (.message-content) ---------- */
+.message-content {
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.message-content h1,
+.message-content h2,
+.message-content h3 {
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
+}
+
+.message-content h1 { font-size: 1.35rem; }
+.message-content h2 { font-size: 1.15rem; }
+.message-content h3 { font-size: 1.05rem; }
+
+.message-content p {
+    margin: 0.5rem 0;
+}
+
+.message-content a {
+    color: var(--accent-primary);
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent-border);
+}
+
+.message-content a:hover {
+    opacity: 0.8;
+    text-decoration: underline;
+}
+
+.message-content ul,
+.message-content ol {
+    margin: 0.5rem 0 0.5rem 1.5rem;
+    padding: 0;
+}
+
+.message-content li {
+    margin: 0.25rem 0;
+}
+
+.message-content blockquote {
+    margin: 0.75rem 0;
+    padding: 0.6rem 1rem;
+    border-left: 4px solid var(--accent-border);
+    background: var(--accent-soft);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+.message-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.85rem;
+}
+
+.message-content th,
+.message-content td {
+    border: 1px solid var(--glass-border-subtle);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+}
+
+.message-content th {
+    background: var(--glass-bg-subtle);
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.message-content code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85em;
+    padding: 0.15em 0.35em;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.05);
+    color: var(--text-primary);
+}
+
+.message-content pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85rem;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    background: #f8fafc;
+    border: var(--glass-border-subtle);
+    overflow-x: auto;
+    color: var(--text-primary);
+    line-height: 1.5;
+}
+
+.message-content pre code {
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+}
+
+/* ---------- Botón Copiar (píldora de vidrio discreto) ---------- */
+.btn-copy {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.5rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    border: var(--glass-border);
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    box-shadow: var(--glass-highlight);
+}
+
+.btn-copy:hover {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: var(--accent-border);
+    color: var(--text-primary);
+}
+
+.btn-copy.copied {
+    background: var(--accent-gradient);
+    color: #ffffff;
+    border-color: transparent;
+}
+
+/* Asegurar posicionamiento relativo en burbujas para el botón Copiar */
+.message-bubble {
+    position: relative;
+}
 
 /* ---------- Modo Estudio: bloques diferenciados ---------- */
 .study-message {
@@ -67,36 +222,41 @@
     gap: 0.6rem;
     max-width: 75%;
     align-self: flex-start;
+    position: relative;
 }
 
 .study-block {
     padding: 0.75rem 1rem;
-    border-radius: 10px;
-    border-left: 4px solid var(--accent);
-    background-color: var(--msg-model);
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--accent-border);
+    background: var(--glass-bg-subtle);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     line-height: 1.5;
     white-space: pre-wrap;
+    color: var(--text-primary);
+    box-shadow: var(--glass-highlight);
 }
 
 .study-block-label {
     display: block;
     margin-bottom: 0.3rem;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
-.study-explanation { border-left-color: var(--accent); }
-.study-explanation .study-block-label { color: var(--accent); }
+.study-explanation { border-left-color: var(--accent-border); }
+.study-explanation .study-block-label { color: var(--accent-primary); }
 
-.study-question { border-left-color: #a855f7; }
-.study-question .study-block-label { color: #a855f7; }
+.study-question { border-left-color: rgba(79, 70, 229, 0.28); }
+.study-question .study-block-label { color: var(--accent-secondary); }
 
-.study-evaluation { border-left-color: #22c55e; }
-.study-evaluation .study-block-label { color: #22c55e; }
+.study-evaluation { border-left-color: rgba(34, 197, 94, 0.28); }
+.study-evaluation .study-block-label { color: #15803d; }
 
-/* Badge del modo activo en la cabecera */
-.badge-mode[data-mode="STANDARD"]  { color: var(--accent); }
-.badge-mode[data-mode="EPHEMERAL"] { color: #f59e0b; }
-.badge-mode[data-mode="STUDY"]     { color: #22c55e; }
+/* ---------- Badge del modo activo en la cabecera ---------- */
+.badge-mode[data-mode="STANDARD"]  { color: var(--accent-primary); }
+.badge-mode[data-mode="EPHEMERAL"] { color: #ea580c; }
+.badge-mode[data-mode="STUDY"]     { color: #15803d; }

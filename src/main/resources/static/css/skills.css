@@ -1,10 +1,14 @@
-/* skills.css - Estilos del modulo de Skills */
+/* skills.css - Estilos del modulo de Skills (Willfrank).
+   Light Frosted Glassmorphism: consume exclusivamente las variables
+   definidas en layout.css (:root). */
 
+/* Modal de gestion de Skills: tarjeta central en vidrio elevado */
 #modal-skills .modal-content {
     max-height: 90vh;
     overflow-y: auto;
 }
 
+/* Formulario de skill */
 .skill-form {
     display: flex;
     flex-direction: column;
@@ -20,22 +24,47 @@
 .skill-form textarea {
     resize: vertical;
     min-height: 110px;
+    border-radius: var(--radius-sm);
+    border: var(--glass-border);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--text-primary);
+    font: inherit;
+    padding: 0.6rem 0.85rem;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    transition: var(--transition-smooth);
 }
 
+.skill-form textarea:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    background: var(--glass-bg-hover);
+}
+
+/* Items de la lista de skills como láminas de vidrio sutil */
 .skill-item {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     gap: 0.75rem;
     padding: 0.7rem 0.75rem;
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    background-color: var(--bg-input);
+    border: var(--glass-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--glass-bg-subtle);
+    color: var(--text-primary);
+    transition: var(--transition-smooth);
+}
+
+.skill-item:hover {
+    background: var(--glass-bg-hover);
+    border-color: var(--accent-border);
 }
 
 .skill-item.editing {
-    border-color: var(--accent);
-    background-color: rgba(59, 130, 246, 0.12);
+    border-color: var(--accent-border);
+    background: rgba(2, 132, 199, 0.10);
+    box-shadow: var(--glass-highlight);
 }
 
 .skill-item-info {
@@ -46,6 +75,8 @@
 .skill-item-name {
     display: block;
     font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
 }
 
 .skill-item-preview {
@@ -68,10 +99,23 @@
 .btn-sm {
     padding: 0.3rem 0.6rem;
     font-size: 0.8rem;
+    border-radius: var(--radius-sm);
+    border: var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.btn-sm:hover:not(:disabled) {
+    background: var(--glass-bg-hover);
+    border-color: var(--accent-border);
 }
 
 .skills-list .empty-state {
-    color: var(--text-secondary);
+    color: var(--text-muted);
     font-size: 0.85rem;
     text-align: center;
     padding: 1rem 0;
@@ -80,20 +124,22 @@
 .skills-feedback {
     font-size: 0.85rem;
     padding: 0.5rem 0.65rem;
-    border-radius: 6px;
-    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--glass-border-subtle);
+    background: var(--glass-bg-subtle);
+    color: var(--text-secondary);
 }
 
 .skills-feedback.error {
-    color: #fecaca;
-    border-color: var(--danger);
-    background-color: rgba(239, 68, 68, 0.12);
+    color: var(--danger-color);
+    border-color: rgba(220, 38, 38, 0.35);
+    background: var(--danger-bg);
 }
 
 .skills-feedback.success {
-    color: #bbf7d0;
-    border-color: #22c55e;
-    background-color: rgba(34, 197, 94, 0.12);
+    color: #15803d;
+    border-color: rgba(34, 197, 94, 0.35);
+    background: rgba(34, 197, 94, 0.08);
 }
 
 @media (max-width: 720px) {
@@ -101,8 +147,6 @@
         grid-template-columns: 1fr;
     }
 }
-
-
 
 /* ---------- Selector compacto de skills (Fase 2) ---------- */
 
@@ -119,11 +163,35 @@
     width: auto;
     min-width: 0;
     max-width: none;
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-md);
+    border: var(--glass-border);
+    background: var(--glass-bg-elevated);
+    color: var(--text-primary);
+    backdrop-filter: var(--glass-blur-heavy);
+    -webkit-backdrop-filter: var(--glass-blur-heavy);
+    font: inherit;
+    font-size: 0.85rem;
+    transition: var(--transition-smooth);
+    appearance: none;
+    cursor: pointer;
+}
+
+.skill-select:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .skill-select:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+    background: rgba(255, 255, 255, 0.36);
+}
+
+.skill-option {
+    background: #ffffff;
+    color: var(--text-primary);
 }
 
 .skill-manage-btn {
@@ -131,6 +199,20 @@
     padding: 0.5rem 0.65rem;
     font-size: 1rem;
     line-height: 1;
+    border-radius: var(--radius-sm);
+    border: var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    box-shadow: var(--glass-highlight);
+}
+
+.skill-manage-btn:hover:not(:disabled) {
+    background: var(--glass-bg-hover);
+    border-color: var(--accent-border);
 }
 
 /* El slot lo reserva index.html (Daniel); aqui solo se le da espacio al selector */
@@ -138,4 +220,4 @@
     overflow: visible;
     min-width: 290px;
     flex-shrink: 0;
-}`
+}
